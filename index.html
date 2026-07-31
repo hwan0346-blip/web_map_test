@@ -30,6 +30,9 @@
         <a href="#" class="nav-item" data-view="competency">
           <span class="nav-icon">📈</span> 역량 분석
         </a>
+        <a href="#" class="nav-item" data-view="schedule">
+          <span class="nav-icon">📅</span> 상담 일정
+        </a>
       </nav>
       <div class="sidebar-footer">
         <div class="counselor-info">
@@ -59,11 +62,24 @@
             <option value="2">2학년</option>
             <option value="3">3학년</option>
           </select>
+          <select id="class-filter" class="filter-select">
+            <option value="all">전체 반</option>
+          </select>
+          <select id="status-filter" class="filter-select">
+            <option value="all">전체 상태</option>
+            <option value="done">상담 완료</option>
+            <option value="pending">상담 예정</option>
+            <option value="none">미상담</option>
+          </select>
+          <button class="btn btn-ghost" id="btn-export" title="Excel 내보내기">📥 내보내기</button>
+          <button class="btn btn-ghost" id="btn-print" title="인쇄">🖨️ 인쇄</button>
           <button class="btn btn-primary" id="btn-new-session">+ 상담 등록</button>
         </div>
       </header>
 
       <main class="content">
+        <!-- Dashboard View -->
+        <div class="view-panel active" id="view-dashboard">
         <!-- KPI Cards -->
         <section class="kpi-grid">
           <article class="kpi-card">
@@ -97,6 +113,24 @@
               <strong class="kpi-value" id="kpi-career-rate">—</strong>
               <span class="kpi-change neutral">3학년 기준</span>
             </div>
+          </article>
+        </section>
+
+        <!-- Alert & Schedule Row -->
+        <section class="alert-grid">
+          <article class="card alert-card">
+            <div class="card-header">
+              <h2>⚠️ 관심 필요 학생</h2>
+              <span class="badge danger" id="alert-count">0명</span>
+            </div>
+            <ul class="alert-list" id="alert-list"></ul>
+          </article>
+          <article class="card">
+            <div class="card-header">
+              <h2>📅 이번 주 상담 일정</h2>
+              <button class="btn btn-sm btn-ghost" id="btn-add-schedule">+ 일정 추가</button>
+            </div>
+            <ul class="schedule-list" id="schedule-list"></ul>
           </article>
         </section>
 
@@ -145,7 +179,10 @@
           <article class="card">
             <div class="card-header">
               <h2>학생 역량 현황</h2>
-              <span class="badge" id="student-count">0명</span>
+              <div class="card-actions">
+                <span class="badge" id="student-count">0명</span>
+                <button class="btn btn-sm btn-primary" id="btn-edit-competency">역량 입력</button>
+              </div>
             </div>
             <div class="table-wrap">
               <table class="data-table" id="student-table">
@@ -173,6 +210,143 @@
             <ul class="session-list" id="session-list"></ul>
           </article>
         </section>
+        </div>
+
+        <!-- Students View -->
+        <div class="view-panel" id="view-students">
+          <section class="card">
+            <div class="card-header">
+              <h2>전체 학생 목록</h2>
+              <div class="card-actions">
+                <button class="btn btn-sm btn-ghost" id="btn-export-students">CSV 내보내기</button>
+                <button class="btn btn-sm btn-primary" id="btn-edit-competency-2">역량 입력</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>학번</th>
+                    <th>이름</th>
+                    <th>학년·반</th>
+                    <th>진로 희망</th>
+                    <th>학습</th>
+                    <th>진로탐색</th>
+                    <th>자기관리</th>
+                    <th>창의</th>
+                    <th>협력</th>
+                    <th>공동체</th>
+                    <th>평균</th>
+                    <th>상태</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="student-full-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Sessions View -->
+        <div class="view-panel" id="view-sessions">
+          <section class="card">
+            <div class="card-header">
+              <h2>전체 상담 기록</h2>
+              <div class="card-actions">
+                <select id="session-type-filter" class="filter-select sm">
+                  <option value="all">전체 유형</option>
+                  <option value="진로">진로</option>
+                  <option value="학업">학업</option>
+                  <option value="심리">심리</option>
+                  <option value="종합">종합</option>
+                </select>
+                <button class="btn btn-sm btn-ghost" id="btn-export-sessions">CSV 내보내기</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>날짜</th>
+                    <th>학생</th>
+                    <th>학년·반</th>
+                    <th>유형</th>
+                    <th>상담 내용</th>
+                    <th>후속 조치</th>
+                  </tr>
+                </thead>
+                <tbody id="session-full-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Competency View -->
+        <div class="view-panel" id="view-competency">
+          <section class="chart-grid">
+            <article class="card chart-card wide">
+              <div class="card-header">
+                <h2>역량 영역별 학교 평균</h2>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="competency-avg-chart"></canvas>
+              </div>
+            </article>
+            <article class="card chart-card">
+              <div class="card-header">
+                <h2>역량 등급 분포</h2>
+              </div>
+              <div class="chart-wrap doughnut">
+                <canvas id="competency-grade-chart"></canvas>
+              </div>
+            </article>
+          </section>
+          <section class="card">
+            <div class="card-header">
+              <h2>학생 역량 비교</h2>
+              <div class="card-actions compare-selects">
+                <select id="compare-a" class="filter-select sm"></select>
+                <span class="vs">vs</span>
+                <select id="compare-b" class="filter-select sm"></select>
+              </div>
+            </div>
+            <div class="chart-wrap compare-chart">
+              <canvas id="compare-chart"></canvas>
+            </div>
+          </section>
+          <section class="card">
+            <div class="card-header">
+              <h2>역량별 최저·최고 학생</h2>
+            </div>
+            <div class="competency-rank-grid" id="competency-rank"></div>
+          </section>
+        </div>
+
+        <!-- Schedule View -->
+        <div class="view-panel" id="view-schedule">
+          <section class="card">
+            <div class="card-header">
+              <h2>상담 일정 관리</h2>
+              <button class="btn btn-sm btn-primary" id="btn-add-schedule-2">+ 일정 추가</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>날짜</th>
+                    <th>시간</th>
+                    <th>학생</th>
+                    <th>유형</th>
+                    <th>장소</th>
+                    <th>상태</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="schedule-full-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
       </main>
     </div>
   </div>
@@ -216,6 +390,73 @@
       </label>
       <div class="modal-actions">
         <button type="button" class="btn btn-ghost" id="session-cancel">취소</button>
+        <button type="submit" class="btn btn-primary">등록</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Competency Edit Modal -->
+  <dialog id="competency-modal" class="modal modal-lg">
+    <div class="modal-header">
+      <h2>역량 점수 입력</h2>
+      <button class="modal-close" id="competency-modal-close" aria-label="닫기">✕</button>
+    </div>
+    <form class="modal-body" id="competency-form">
+      <label>
+        학생 선택
+        <select id="competency-student" required></select>
+      </label>
+      <label>
+        진로 희망
+        <input type="text" id="competency-career" placeholder="예: 의학, IT·SW, 미정">
+      </label>
+      <fieldset class="competency-sliders">
+        <legend>6대 역량 (0~100점)</legend>
+        <div id="competency-inputs"></div>
+      </fieldset>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="competency-cancel">취소</button>
+        <button type="submit" class="btn btn-primary">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Schedule Modal -->
+  <dialog id="schedule-modal" class="modal">
+    <div class="modal-header">
+      <h2>상담 일정 추가</h2>
+      <button class="modal-close" id="schedule-modal-close" aria-label="닫기">✕</button>
+    </div>
+    <form class="modal-body" id="schedule-form">
+      <label>
+        학생 선택
+        <select id="schedule-student" required></select>
+      </label>
+      <div class="form-row">
+        <label>
+          날짜
+          <input type="date" id="schedule-date" required>
+        </label>
+        <label>
+          시간
+          <input type="time" id="schedule-time" required value="14:00">
+        </label>
+      </div>
+      <label>
+        상담 유형
+        <select id="schedule-type" required>
+          <option value="진로">진로 상담</option>
+          <option value="학업">학업 상담</option>
+          <option value="심리">심리·정서 상담</option>
+          <option value="종합">종합 상담</option>
+        </select>
+      </label>
+      <label>
+        장소
+        <input type="text" id="schedule-place" value="진로상담실" required>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="schedule-cancel">취소</button>
         <button type="submit" class="btn btn-primary">등록</button>
       </div>
     </form>
