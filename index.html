@@ -3,35 +3,224 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>나를 소개하는 공주 지도</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <title>진로·학업 역량 상담 대시보드</title>
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
-  <header class="header">
-    <div class="header-content">
-      <h1>🗺️ 나를 소개하는 공주 지도</h1>
-      <p class="intro">
-        안녕하세요! 저는 공주에서 배우고, 걷고, 맛있는 것을 즐기는 사람입니다.
-        아래 지도에는 제 삶과 추억이 담긴 6곳을 표시했어요.
-        이모지 마커를 클릭하면 각 장소를 소개합니다.
-      </p>
-    </div>
-  </header>
-
-  <main>
-    <div id="map"></div>
-    <aside class="legend">
-      <h2>장소 목록</h2>
-      <ul id="place-list"></ul>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-icon">📊</span>
+        <div>
+          <strong>진로·학업 상담</strong>
+          <small>역량 관리 시스템</small>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">🏠</span> 대시보드
+        </a>
+        <a href="#" class="nav-item" data-view="students">
+          <span class="nav-icon">👥</span> 학생 관리
+        </a>
+        <a href="#" class="nav-item" data-view="sessions">
+          <span class="nav-icon">💬</span> 상담 기록
+        </a>
+        <a href="#" class="nav-item" data-view="competency">
+          <span class="nav-icon">📈</span> 역량 분석
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="counselor-info">
+          <div class="avatar">김</div>
+          <div>
+            <strong>김상담</strong>
+            <small>진로상담교사</small>
+          </div>
+        </div>
+      </div>
     </aside>
-  </main>
 
-  <footer class="footer">
-    <p>Made with Leaflet · OpenStreetMap</p>
-  </footer>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="page-title">대시보드</h1>
+          <p id="page-subtitle">2026학년도 1학기 · 진로·학업 역량 상담 현황</p>
+        </div>
+        <div class="topbar-right">
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="search" id="global-search" placeholder="학생 이름, 학번 검색…">
+          </div>
+          <select id="grade-filter" class="filter-select">
+            <option value="all">전체 학년</option>
+            <option value="1">1학년</option>
+            <option value="2">2학년</option>
+            <option value="3">3학년</option>
+          </select>
+          <button class="btn btn-primary" id="btn-new-session">+ 상담 등록</button>
+        </div>
+      </header>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+      <main class="content">
+        <!-- KPI Cards -->
+        <section class="kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-icon blue">👥</div>
+            <div class="kpi-body">
+              <span class="kpi-label">전체 상담 학생</span>
+              <strong class="kpi-value" id="kpi-students">—</strong>
+              <span class="kpi-change up" id="kpi-students-change">+12% 전월 대비</span>
+            </div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-icon green">💬</div>
+            <div class="kpi-body">
+              <span class="kpi-label">이번 달 상담</span>
+              <strong class="kpi-value" id="kpi-sessions">—</strong>
+              <span class="kpi-change up" id="kpi-sessions-change">+8건</span>
+            </div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-icon purple">📊</div>
+            <div class="kpi-body">
+              <span class="kpi-label">평균 역량 점수</span>
+              <strong class="kpi-value" id="kpi-avg-score">—</strong>
+              <span class="kpi-change up">목표 80점</span>
+            </div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-icon orange">🎯</div>
+            <div class="kpi-body">
+              <span class="kpi-label">진로 확정률</span>
+              <strong class="kpi-value" id="kpi-career-rate">—</strong>
+              <span class="kpi-change neutral">3학년 기준</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Charts Row -->
+        <section class="chart-grid">
+          <article class="card chart-card wide">
+            <div class="card-header">
+              <h2>학업 역량 프로필</h2>
+              <select id="competency-student-select" class="filter-select sm"></select>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="radar-chart"></canvas>
+            </div>
+          </article>
+          <article class="card chart-card">
+            <div class="card-header">
+              <h2>진로 희망 분포</h2>
+            </div>
+            <div class="chart-wrap doughnut">
+              <canvas id="career-chart"></canvas>
+            </div>
+          </article>
+        </section>
+
+        <section class="chart-grid">
+          <article class="card chart-card wide">
+            <div class="card-header">
+              <h2>월별 상담 추이</h2>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="trend-chart"></canvas>
+            </div>
+          </article>
+          <article class="card chart-card">
+            <div class="card-header">
+              <h2>학년별 평균 역량</h2>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="grade-chart"></canvas>
+            </div>
+          </article>
+        </section>
+
+        <!-- Student Table & Recent Sessions -->
+        <section class="table-grid">
+          <article class="card">
+            <div class="card-header">
+              <h2>학생 역량 현황</h2>
+              <span class="badge" id="student-count">0명</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="student-table">
+                <thead>
+                  <tr>
+                    <th>학번</th>
+                    <th>이름</th>
+                    <th>학년·반</th>
+                    <th>진로 희망</th>
+                    <th>역량 점수</th>
+                    <th>상담 상태</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="student-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>최근 상담 기록</h2>
+              <a href="#" class="link-more">전체 보기 →</a>
+            </div>
+            <ul class="session-list" id="session-list"></ul>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Student Detail Modal -->
+  <dialog id="student-modal" class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">학생 상세</h2>
+      <button class="modal-close" id="modal-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </dialog>
+
+  <!-- New Session Modal -->
+  <dialog id="session-modal" class="modal">
+    <div class="modal-header">
+      <h2>상담 등록</h2>
+      <button class="modal-close" id="session-modal-close" aria-label="닫기">✕</button>
+    </div>
+    <form class="modal-body" id="session-form">
+      <label>
+        학생 선택
+        <select id="session-student" required></select>
+      </label>
+      <label>
+        상담 유형
+        <select id="session-type" required>
+          <option value="진로">진로 상담</option>
+          <option value="학업">학업 상담</option>
+          <option value="심리">심리·정서 상담</option>
+          <option value="종합">종합 상담</option>
+        </select>
+      </label>
+      <label>
+        상담 내용
+        <textarea id="session-note" rows="4" placeholder="상담 내용을 입력하세요" required></textarea>
+      </label>
+      <label>
+        후속 조치
+        <input type="text" id="session-followup" placeholder="예: 진로탐색 프로그램 참여 권유">
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="session-cancel">취소</button>
+        <button type="submit" class="btn btn-primary">등록</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="script.js"></script>
 </body>
 </html>
